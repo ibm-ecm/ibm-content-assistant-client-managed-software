@@ -217,6 +217,10 @@ class GenerateCR:
             base_dict["spec"]["shared_configuration"]["sc_cas_license_type"] = (
                 "cp4ba" if license_model == "CP4BA" else "fncm"
             )
+            # CP4BA shares the icp4a-root-ca secret; FNCM uses content-root-ca
+            base_dict["spec"]["shared_configuration"]["root_ca_secret"] = (
+                "icp4a-root-ca" if license_model == "CP4BA" else "content-root-ca"
+            )
             base_dict["spec"]["shared_configuration"]["storage_configuration"][
                 "sc_slow_file_storage_classname"] = self._deployment_properties["SLOW_FILE_STORAGE_CLASSNAME"]
 

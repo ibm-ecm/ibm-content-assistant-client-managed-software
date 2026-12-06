@@ -74,10 +74,10 @@ spec:
       enabled: true
       httpCertificateSecret: ica-opensearch-tls-secret
       internalUserSecret: ica-opensearch-admin-user-secret
-      version: 3.5.0.0 # Match with your OpenSearch operator version
+      version: 3.7.0.0 # Match with your OpenSearch operator version
     knn:
       enabled: true
-      version:  3.5.0.0 # Match with your OpenSearch operator version
+      version:  3.7.0.0 # Match with your OpenSearch operator version
     mapperSize: false
     queryInsights: false
     mapperAnnotatedText: false
@@ -103,4 +103,4 @@ spec:
     analysisICU: false
   quiesce: false
   serviceAccount: ''
-  version: 3.5.0 # Match with your OpenSearch operator version
+  version: 3.7.0 # Match with your OpenSearch operator version

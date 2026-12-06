@@ -17,4 +17,4 @@ spec:
   displayName: ibm-content-assistant-operator
   publisher: IBM
   sourceType: grpc
-  image: icr.io/cpopen/ibm-content-assistant-catalog@sha256:33f344909a063195dae4f9afbb0d18ba143a88893b03d6e589016669d9bc4a4f
+  image: icr.io/cpopen/ibm-content-assistant-catalog@sha256:0c7170a3589d9b5cd7289a0f209b52e771bad8a24aa143026131f0722e51e36f
