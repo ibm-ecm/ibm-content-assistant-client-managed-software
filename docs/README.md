@@ -23,8 +23,8 @@ docs/
 ├── releases.html           # Releases and patches page
 ├── README.md               # This file
 ├── helm-charts/            # Helm chart .tgz artifacts
-│   ├── ibm-content-assistant-1.4.0.tgz   # IBM Content Assistant Operator chart
-│   └── ibm-usage-metering-1.0.10.tgz      # IBM Usage Metering Service chart
+│   ├── ibm-content-assistant-operator-1.5.0.tgz   # IBM Content Assistant Operator chart
+│   └── ibm-usage-metering-1.0.11.tgz      # IBM Usage Metering Service chart
 └── assets/
     ├── ICALogo.svg         # IBM Content Assistant logo
     ├── favicon.svg         # Favicon (ICALogo.svg content)
@@ -57,9 +57,9 @@ IBM Content Assistant is a **single-chart add-on** to IBM Content Cortex or CP4B
 
 | Component | How deployed |
 |---|---|
-| **IBM Content Assistant Operator** | Installed via Helm chart (`ibm-content-assistant-1.4.0.tgz`) |
+| **IBM Content Assistant Operator** | Installed via Helm chart (`ibm-content-assistant-operator-1.5.0.tgz`) |
 | **GenAI Connector Service** | Deployed and managed automatically by the operator |
-| **IBM Usage Metering Service (UMS)** | Separate Helm chart (`ibm-usage-metering-1.0.10.tgz`) |
+| **IBM Usage Metering Service (UMS)** | Separate Helm chart (`ibm-usage-metering-1.0.11.tgz`) |
 | **CPE + Content Navigator** | Prerequisite — existing IBM Content Cortex or CP4BA deployment |
 | **IBM watsonx LLM / AI Model Gateway** | External — IBM Cloud, AWS, self-managed, or via IBM AI Model Gateway proxy |
 
@@ -75,8 +75,8 @@ IBM Content Assistant is a **single-chart add-on** to IBM Content Cortex or CP4B
 ### Helm Charts Page (`helm-charts.html`)
 - Helm repository info and `helm repo add` quick command
 - Environment-aware URLs (public vs. internal GHE, controlled by `script.js`)
-- **IBM Content Assistant Operator** chart card (v1.0.4-IF001) — features + configuration values tabs
-- **IBM Usage Metering Service** chart card (v1.0.10) — features tab
+- **IBM Content Assistant Operator** chart card (v1.0.5) — features + configuration values tabs
+- **IBM Usage Metering Service** chart card (v1.0.11) — features tab
 - Complete installation guide with three method tabs:
   - **Python Script** (recommended) — guided interactive deployment
   - **OpenShift Integration** — `HelmChartRepository` / `ProjectHelmChartRepository` CRs
@@ -84,9 +84,9 @@ IBM Content Assistant is a **single-chart add-on** to IBM Content Cortex or CP4B
 
 ### Releases & Patches Page (`releases.html`)
 - Release stream selector (currently: **1.0.x** only)
-- **1.0.4-IF001** release card — component versions, base image versions, system requirements, resource links
+- **1.0.5** release card — component versions, base image versions, system requirements, resource links
 - Patch history section
-- Upgrade guide — supported upgrade path (`any 1.0.x → 1.0.4-IF001`), Helm upgrade command
+- Upgrade guide — supported upgrade path (`any 1.0.x → 1.0.5`), Helm upgrade command
 
 ## 🔧 Environment Detection
 
@@ -105,7 +105,7 @@ IBM Content Assistant is a **single-chart add-on** to IBM Content Cortex or CP4B
 
 | Attribute | Effect |
 |---|---|
-| `data-href-env="pagesBase/helm-charts/ibm-content-assistant-1.4.0.tgz"` | Sets `href` to the resolved URL |
+| `data-href-env="pagesBase/helm-charts/ibm-content-assistant-operator-1.5.0.tgz"` | Sets `href` to the resolved URL |
 | `data-text-env="chartsBase"` | Sets `textContent` to the resolved value |
 | `data-cmd="helm repo add ibm-content-assistant {chartsBase}"` | Rewrites `<code>` child text in a `<pre>` block |
 | `data-public-only` | Hidden on internal dev environment |

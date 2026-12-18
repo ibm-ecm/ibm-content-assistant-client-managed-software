@@ -317,6 +317,21 @@
     letter-spacing: 0.32px;
 }
 
+.chart-title-group .version-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--spacing-02) var(--spacing-04);
+    border: 1px solid var(--green-40);
+    border-radius: 0.9375rem;
+    background: var(--green-20);
+    color: var(--green-70);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.33333;
+    letter-spacing: 0.32px;
+    white-space: nowrap;
+}
+
 .scope-badge.new-release {
     background: var(--green-10);
     color: var(--green-70);

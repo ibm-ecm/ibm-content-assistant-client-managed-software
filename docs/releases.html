@@ -57,19 +57,176 @@
                 <div class="stream-selector">
                     <label for="release-stream-select" style="margin-right: 0.5rem; font-weight: 500; color: var(--gray-70);">Release Stream:</label>
                     <select id="release-stream-select" class="stream-select">
-                        <option value="1.0.x" selected>1.0.x (Current)</option>
+                        <option value="1.0.5" selected>1.0.5 (Current)</option>
+                        <option value="1.0.4">1.0.4</option>
                     </select>
                 </div>
             </div>
 
-            <!-- 1.0.x Stream -->
-            <div class="release-stream active" data-stream="1.0.x">
+            <!-- 1.0.5 Stream -->
+            <div class="release-stream active" data-stream="1.0.5">
                 <div class="stream-header">
-                    <h2>IBM Content Assistant 1.0.x</h2>
+                    <h2>IBM Content Assistant 1.0.5</h2>
                     <span class="stream-status current">Current Release Stream</span>
                 </div>
 
-                <!-- 1.0.4-IF001 — Latest -->
+                <!-- 1.0.5 — Latest -->
+                <div class="release-card">
+                    <div class="release-header">
+                        <div class="release-info">
+                            <h3>IBM Content Assistant 1.0.5</h3>
+                            <div class="release-meta">
+                                        <span class="release-date">📅 December 16, 2026</span>
+                                <span class="release-type patch">Patch Release</span>
+                                <span class="release-type" style="background: var(--green-20); color: var(--green-70); border-color: var(--green-40);">✓ Latest Release</span>
+                            </div>
+                        </div>
+                        <a href="https://github.com/ibm-ecm/ibm-content-assistant-client-managed-software/releases/tag/v1.5.0" class="btn btn-primary" target="_blank" data-href-env="repoBase/releases/tag/v1.5.0">
+                            View on GitHub
+                        </a>
+                    </div>
+
+                    <div class="release-content">
+                        <div class="release-section">
+                            <h4>✨ What's New</h4>
+                            <ul>
+                                <li><strong>Expanded AI provider support via IBM Model Gateway</strong> — Red Hat AI and Google Gemini can now be used as AI providers when the GenAI Connector is configured to use IBM Model Gateway.</li>
+                                <li><strong>OpenSearch 3.8 support</strong> — OpenSearch version 3.8 is now supported.</li>
+                            </ul>
+                        </div>
+
+                        <div class="release-section">
+                            <h4>🔧 Component Versions</h4>
+                            <div class="component-versions">
+                                <div class="version-item">
+                                    <span class="component-name">IBM Content Assistant Operator</span>
+                                    <span class="component-version">1.0.5</span>
+                                </div>
+                                <div class="version-item">
+                                    <span class="component-name">GenAI Connector</span>
+                                    <span class="component-version">1.0.5</span>
+                                </div>
+                                <div class="version-item">
+                                    <span class="component-name">IBM Usage Metering Service (UMS)</span>
+                                    <span class="component-version">1.0.11</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="release-section">
+                            <h4 style="display:flex;align-items:center;gap:0.5rem;">
+                                <img src="./assets/red-hat-1.svg" alt="Red Hat" style="height:1.1em;width:auto;vertical-align:middle;">
+                                Base Image Versions
+                            </h4>
+                            <div class="component-versions">
+                                <div class="version-item">
+                                    <span class="component-name">Red Hat Universal Base Image (UBI)</span>
+                                    <span class="component-version">RHEL UBI 9.9</span>
+                                </div>
+                                <div class="version-item">
+                                    <span class="component-name">Python</span>
+                                    <span class="component-version">3.14.10</span>
+                                </div>
+                                <div class="version-item">
+                                    <span class="component-name">GoLang (Operator)</span>
+                                    <span class="component-version">1.27.4</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="release-section">
+                            <h4>📋 System Requirements</h4>
+                            <ul>
+                                <li>Kubernetes 1.24+ or OpenShift 4.12+</li>
+                                <li>Helm 3.0+</li>
+                                <li>Existing IBM Content Cortex or CP4BA deployment (CPE + ICN)</li>
+                                <li>IBM Entitlement Key from <a href="https://myibm.ibm.com/products-services/containerlibrary" target="_blank">IBM Container Library</a></li>
+                                <li>IBM watsonx.ai access (IBM Cloud or AWS) or self-managed endpoint</li>
+                                <li>OpenSearch cluster for vector storage</li>
+                            </ul>
+                        </div>
+
+                        <div class="release-section">
+                            <h4>🔗 Resources</h4>
+                            <div class="resource-links">
+                                <a href="https://www.ibm.com/docs/en/cacms/1.0.x" class="resource-link" target="_blank">
+                                    📚 Documentation
+                                </a>
+                                <a href="helm-charts.html" class="resource-link">
+                                    📦 Helm Charts
+                                </a>
+                                <a href="https://www.ibm.com/support/pages/node/7300724" class="resource-link" target="_blank">
+                                    📝 Release Notes
+                                </a>
+                                <a href="https://github.com/ibm-ecm/ibm-content-assistant-client-managed-software/releases/tag/v1.5.0" class="resource-link" target="_blank" data-href-env="repoBase/releases/tag/v1.5.0">
+                                    🏷️ GitHub Release
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patch history summary -->
+                <div class="ifix-section">
+                    <h3>Patch History — 1.0.x</h3>
+                    <p class="ifix-description">
+                        All releases in the 1.0.x stream are patch updates. Each includes all prior fixes.
+                    </p>
+                    <div id="ifix-container">
+                        <div class="ifix-card ifix-card--ref">
+                            <div class="ifix-header">
+                                        <div class="ifix-info">
+                                            <h4>1.0.5</h4>
+                                            <span class="ifix-date">📅 December 16, 2026</span>
+                                        </div>
+                                <span class="ifix-badge">Latest Patch</span>
+                            </div>
+                            <p class="ifix-ref-note">Full release details are shown above. Quick links:</p>
+                            <div class="ifix-actions">
+                                <a href="https://github.com/ibm-ecm/ibm-content-assistant-client-managed-software/releases/tag/v1.5.0" class="btn btn-outline" target="_blank" data-href-env="repoBase/releases/tag/v1.5.0">View on GitHub</a>
+                                <a href="https://www.ibm.com/docs/en/cacms/1.0.x" class="btn btn-outline" target="_blank">Documentation</a>
+                                <a href="helm-charts.html" class="btn btn-outline">Helm Charts</a>
+                            </div>
+                        </div>
+
+                        <div class="ifix-card ifix-card--ref">
+                            <div class="ifix-header">
+                                        <div class="ifix-info">
+                                            <h4>1.0.4-IF001</h4>
+                                            <span class="ifix-date">📅 December 4, 2026</span>
+                                        </div>
+                                <span class="ifix-badge">Interim Fix</span>
+                            </div>
+                            <p class="ifix-ref-note">Interim fix for 1.0.4. Included in 1.0.5.</p>
+                            <div class="ifix-actions">
+                                <a href="https://github.com/ibm-ecm/ibm-content-assistant-client-managed-software/releases/tag/v1.4.1" class="btn btn-outline" target="_blank" data-href-env="repoBase/releases/tag/v1.4.1">View on GitHub</a>
+                            </div>
+                        </div>
+
+                        <div class="ifix-card ifix-card--ref">
+                            <div class="ifix-header">
+                                        <div class="ifix-info">
+                                            <h4>1.0.4</h4>
+                                            <span class="ifix-date">📅 September 30, 2026</span>
+                                        </div>
+                            </div>
+                            <p class="ifix-ref-note">Base patch release that 1.0.4-IF001 applies to.</p>
+                            <div class="ifix-actions">
+                                <a href="https://github.com/ibm-ecm/ibm-content-assistant-client-managed-software/releases/tag/v1.0.4" class="btn btn-outline" target="_blank" data-href-env="repoBase/releases/tag/v1.0.4">View on GitHub</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.0.4 Stream -->
+            <div class="release-stream" data-stream="1.0.4">
+                <div class="stream-header">
+                    <h2>IBM Content Assistant 1.0.4</h2>
+                    <span class="stream-status supported">Previous Release Stream</span>
+                </div>
+
+                <!-- 1.0.4-IF001 -->
                 <div class="release-card">
                     <div class="release-header">
                         <div class="release-info">
@@ -77,7 +234,6 @@
                             <div class="release-meta">
                                         <span class="release-date">📅 December 4, 2026</span>
                                 <span class="release-type patch">Interim Fix</span>
-                                <span class="release-type" style="background: var(--green-20); color: var(--green-70); border-color: var(--green-40);">✓ Latest Release</span>
                             </div>
                         </div>
                         <a href="https://github.com/ibm-ecm/ibm-content-assistant-client-managed-software/releases/tag/v1.4.1" class="btn btn-primary" target="_blank" data-href-env="repoBase/releases/tag/v1.4.1">
@@ -154,39 +310,85 @@
                     </div>
                 </div>
 
-                <!-- Patch history summary -->
-                <div class="ifix-section">
-                    <h3>Patch History — 1.0.x</h3>
-                    <p class="ifix-description">
-                        All releases in the 1.0.x stream are patch updates. Each includes all prior fixes.
-                    </p>
-                    <div id="ifix-container">
-                        <div class="ifix-card ifix-card--ref">
-                            <div class="ifix-header">
-                                        <div class="ifix-info">
-                                            <h4>1.0.4-IF001</h4>
-                                            <span class="ifix-date">📅 December 4, 2026</span>
-                                        </div>
-                                <span class="ifix-badge">Latest Interim Fix</span>
+                <!-- 1.0.4 -->
+                <div class="release-card">
+                    <div class="release-header">
+                        <div class="release-info">
+                            <h3>IBM Content Assistant 1.0.4</h3>
+                            <div class="release-meta">
+                                        <span class="release-date">📅 September 30, 2026</span>
+                                <span class="release-type patch">Patch Release</span>
                             </div>
-                            <p class="ifix-ref-note">Full release details are shown above. Quick links:</p>
-                            <div class="ifix-actions">
-                                <a href="https://github.com/ibm-ecm/ibm-content-assistant-client-managed-software/releases/tag/v1.4.1" class="btn btn-outline" target="_blank" data-href-env="repoBase/releases/tag/v1.4.1">View on GitHub</a>
-                                <a href="https://www.ibm.com/docs/en/cacms/1.0.x" class="btn btn-outline" target="_blank">Documentation</a>
-                                <a href="helm-charts.html" class="btn btn-outline">Helm Charts</a>
+                        </div>
+                        <a href="https://github.com/ibm-ecm/ibm-content-assistant-client-managed-software/releases/tag/v1.0.4" class="btn btn-primary" target="_blank" data-href-env="repoBase/releases/tag/v1.0.4">
+                            View on GitHub
+                        </a>
+                    </div>
+
+                    <div class="release-content">
+                        <div class="release-section">
+                            <h4>🔧 Component Versions</h4>
+                            <div class="component-versions">
+                                <div class="version-item">
+                                    <span class="component-name">IBM Content Assistant Operator</span>
+                                    <span class="component-version">1.0.4</span>
+                                </div>
+                                <div class="version-item">
+                                    <span class="component-name">GenAI Connector</span>
+                                    <span class="component-version">1.0.4</span>
+                                </div>
+                                <div class="version-item">
+                                    <span class="component-name">IBM Usage Metering Service (UMS)</span>
+                                    <span class="component-version">1.0.7</span>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="ifix-card ifix-card--ref">
-                            <div class="ifix-header">
-                                        <div class="ifix-info">
-                                            <h4>1.0.4</h4>
-                                            <span class="ifix-date">📅 September 30, 2026</span>
-                                        </div>
+                        <div class="release-section">
+                            <h4 style="display:flex;align-items:center;gap:0.5rem;">
+                                <img src="./assets/red-hat-1.svg" alt="Red Hat" style="height:1.1em;width:auto;vertical-align:middle;">
+                                Base Image Versions
+                            </h4>
+                            <div class="component-versions">
+                                <div class="version-item">
+                                    <span class="component-name">Red Hat Universal Base Image (UBI)</span>
+                                    <span class="component-version">RHEL UBI 9.8</span>
+                                </div>
+                                <div class="version-item">
+                                    <span class="component-name">Python</span>
+                                    <span class="component-version">3.13.3</span>
+                                </div>
+                                <div class="version-item">
+                                    <span class="component-name">GoLang (Operator)</span>
+                                    <span class="component-version">1.26.4</span>
+                                </div>
                             </div>
-                            <p class="ifix-ref-note">Base patch release that 1.0.4-IF001 applies to.</p>
-                            <div class="ifix-actions">
-                                <a href="https://github.com/ibm-ecm/ibm-content-assistant-client-managed-software/releases/tag/v1.0.4" class="btn btn-outline" target="_blank" data-href-env="repoBase/releases/tag/v1.0.4">View on GitHub</a>
+                        </div>
+
+                        <div class="release-section">
+                            <h4>📋 System Requirements</h4>
+                            <ul>
+                                <li>Kubernetes 1.24+ or OpenShift 4.12+</li>
+                                <li>Helm 3.0+</li>
+                                <li>Existing IBM Content Cortex or CP4BA deployment (CPE + ICN)</li>
+                                <li>IBM Entitlement Key from <a href="https://myibm.ibm.com/products-services/containerlibrary" target="_blank">IBM Container Library</a></li>
+                                <li>IBM watsonx.ai access (IBM Cloud or AWS) or self-managed endpoint</li>
+                                <li>OpenSearch cluster for vector storage</li>
+                            </ul>
+                        </div>
+
+                        <div class="release-section">
+                            <h4>🔗 Resources</h4>
+                            <div class="resource-links">
+                                <a href="https://www.ibm.com/docs/en/cacms/1.0.x" class="resource-link" target="_blank">
+                                    📚 Documentation
+                                </a>
+                                <a href="helm-charts.html" class="resource-link">
+                                    📦 Helm Charts
+                                </a>
+                                <a href="https://github.com/ibm-ecm/ibm-content-assistant-client-managed-software/releases/tag/v1.0.4" class="resource-link" target="_blank" data-href-env="repoBase/releases/tag/v1.0.4">
+                                    🏷️ Release Notes
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -219,7 +421,7 @@
                         <div class="upgrade-path">
                             <span class="path-from">any 1.0.x</span>
                             <span class="path-arrow">→</span>
-                            <span class="path-to">1.0.4-IF001</span>
+                            <span class="path-to">1.0.5</span>
                             <span class="path-status supported">✓ Supported</span>
                         </div>
                     </div>
