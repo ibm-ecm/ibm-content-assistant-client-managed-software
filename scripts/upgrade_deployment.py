@@ -67,7 +67,7 @@ from helper_scripts.utilities.utilities import (
     create_version_info, create_current_operator_info
 )
 
-__version__ = "1.4.0"
+__version__ = "1.0.5"
 
 app = typer.Typer(invoke_without_command=True, no_args_is_help=False)
 
@@ -788,7 +788,7 @@ def main(ctx: typer.Context,
              help="Perform a dry run",
              rich_help_panel="Customization and Utils")] = False,
          validate: Annotated[bool, typer.Option(
-                help="Disable validation of entitlement key or private registry.",
+                help="Enable validation of entitlement key or private registry.",
                 rich_help_panel="Customization and Utils")] = True
          ):
     """
@@ -934,18 +934,7 @@ def main(ctx: typer.Context,
     state["upgrade"].version_details = state["version_details"]
     state["upgrade"].deployment_details = state["deployment_details"]
 
-    # Check if deployment exists and run upgrade
-    if not state["upgrade"]._cr_present:
-        print()
-        print(Panel.fit(
-            "FNCM Deployment not found in {namespace}.\n"
-            "A valid FNCM Deployment is required for this upgrade".format(
-                namespace=state["setup"]._namespace),
-            border_style="red"))
-        state["logger"].info(f"FNCM Deployment not found in {state['setup']._namespace}")
-        exit(1)
-
-    # Run deployment upgrade
+    # Run deployment upgrade (verifies the deployment exists)
     run_deployment_upgrade()
 
 

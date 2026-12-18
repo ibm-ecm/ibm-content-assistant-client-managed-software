@@ -87,6 +87,7 @@ class LoadExtract:
         self._dest_creds = ""     # "<username>:<password>" for private registry
         self._dest_cert_dir = ""  # directory containing the private registry CA cert
         self._dev_image_tag = ""  # sprint tag to substitute for operand tags in dev mode
+        self._flatten_path = False  # True: <registry>/<image>; False (default): keep source path under <registry>
 
         # file paths from content assistant descriptor files
         self._content_pattern_path = os.path.join(os.path.dirname(os.getcwd()), "descriptors",
@@ -217,6 +218,33 @@ class LoadExtract:
     @dev_image_tag.setter
     def dev_image_tag(self, value):
         self._dev_image_tag = value
+
+    @property
+    def flatten_path(self):
+        return self._flatten_path
+
+    @flatten_path.setter
+    def flatten_path(self, value):
+        self._flatten_path = bool(value)
+
+    def _dest_image_name(self, repository):
+        """
+        Return the image path to append to the private registry URL.
+
+        Flattened: only the image name (leaf segment of the source path).
+            icr.io/cpopen/ibm-usage-metering-operator -> ibm-usage-metering-operator
+            cp.icr.io/cp/cp4a/fncm/cpe                -> cpe
+        Keep path (default): the source path minus the source registry host.
+            icr.io/cpopen/ibm-usage-metering-operator -> cpopen/ibm-usage-metering-operator
+            cp.icr.io/cp/cp4a/fncm/cpe                -> cp/cp4a/fncm/cpe
+        """
+        segments = repository.split("/")
+        if self._flatten_path:
+            return segments[-1]
+        first = segments[0]
+        if len(segments) > 1 and ("." in first or ":" in first or first == "localhost"):
+            segments = segments[1:]
+        return "/".join(segments)
 
     @staticmethod
     def __write_property_table(section, key, value, note, ):
@@ -1130,7 +1158,7 @@ class LoadExtract:
         for i in range(len(self._repo_tag_dict_from_file["repository"])):
             tag_or_digest = self._repo_tag_dict_from_file["tag"][i]
             repository = self._repo_tag_dict_from_file["repository"][i]
-            new_image_repo = repository.split("/")[-1]
+            new_image_repo = self._dest_image_name(repository)
             
             # Handle both tag and digest formats
             if tag_or_digest.startswith("sha256:"):
@@ -1159,6 +1187,7 @@ class LoadExtract:
         self._image_push_summary["failed"] = images_not_copied
         self._image_push_summary["total"] = self._number_of_images
         self._image_push_summary["private_registry"] = self._private_registry_full_server
+        self._image_push_summary["flatten_path"] = self._flatten_path
 
         return self._image_push_summary
     
@@ -1187,10 +1216,8 @@ class LoadExtract:
             tag_or_digest = self._repo_tag_dict_from_file["tag"][i]
             repository = self._repo_tag_dict_from_file["repository"][i]
             
-            # Use only the leaf image name — the user's registry URL already contains
-            # their full namespace/path, so appending IBM source folders (cpopen/, etc.)
-            # would create an unintended double-path.
-            image_name_only = repository.split("/")[-1]
+            # Flatten or keep the source path (see _dest_image_name)
+            image_name_only = self._dest_image_name(repository)
             
             # Handle both tag and digest formats
             if tag_or_digest.startswith("sha256:"):
@@ -1313,6 +1340,7 @@ class LoadExtract:
             self._image_push_summary["failed"] = images_not_copied
             self._image_push_summary["total"] = total_images
             self._image_push_summary["private_registry"] = self._private_registry_full_server
+            self._image_push_summary["flatten_path"] = self._flatten_path
     
     # Function to copy all images to private registry with new Live tracker (recommended)
     def copy_images_with_live_tracker(self):
@@ -1351,10 +1379,8 @@ class LoadExtract:
             tag_or_digest = self._repo_tag_dict_from_file["tag"][i]
             repository = self._repo_tag_dict_from_file["repository"][i]
             
-            # Use only the leaf image name — the user's registry URL already contains
-            # their full namespace/path, so appending IBM source folders (cpopen/, etc.)
-            # would create an unintended double-path.
-            image_name_only = repository.split("/")[-1]
+            # Flatten or keep the source path (see _dest_image_name)
+            image_name_only = self._dest_image_name(repository)
             
             # Handle both tag and digest formats
             if tag_or_digest.startswith("sha256:"):
@@ -1490,10 +1516,8 @@ class LoadExtract:
             if shutdown_event.is_set():
                 return (index, "cancelled", False, "✗ Cancelled")
             
-            # Use only the leaf image name — the user's registry URL already contains
-            # their full namespace/path, so appending IBM source folders (cpopen/, etc.)
-            # would create an unintended double-path.
-            image_name_only = repository.split("/")[-1]
+            # Flatten or keep the source path (see _dest_image_name)
+            image_name_only = self._dest_image_name(repository)
             
             # Handle both tag and digest formats
             if tag_or_digest.startswith("sha256:"):
@@ -1530,10 +1554,8 @@ class LoadExtract:
             tag_or_digest = self._repo_tag_dict_from_file["tag"][i]
             repository = self._repo_tag_dict_from_file["repository"][i]
             
-            # Use only the leaf image name — the user's registry URL already contains
-            # their full namespace/path, so appending IBM source folders (cpopen/, etc.)
-            # would create an unintended double-path.
-            image_name_only = repository.split("/")[-1]
+            # Flatten or keep the source path (see _dest_image_name)
+            image_name_only = self._dest_image_name(repository)
             
             if tag_or_digest.startswith("sha256:"):
                 image_name = f"{image_name_only}@{tag_or_digest[:15]}..."

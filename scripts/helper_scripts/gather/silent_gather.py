@@ -195,6 +195,15 @@ class SilentGatherOptions(GatherOptions):
         if private_reg_parts.path != "":
             self._private_registry_path = private_reg_parts.path.strip('/')
 
+        # Optional. None means "not set": load_images.py and deploy_operator.py then default to keep path.
+        # Config validation accepts quoted booleans ("false", "no", "0"), so normalise here;
+        # otherwise a string value would be silently ignored downstream.
+        _flatten = self._envfile.get("PRIVATE_REGISTRY_FLATTEN_PATH")
+        if isinstance(_flatten, str):
+            _flatten = {"true": True, "yes": True, "on": True, "1": True,
+                        "false": False, "no": False, "off": False, "0": False}.get(_flatten.strip().lower())
+        self._private_registry_flatten_path = _flatten
+
         self._private_registry_username = self._envfile.get("PRIVATE_REGISTRY_USERNAME")
         self._private_registry_password = self._envfile.get("PRIVATE_REGISTRY_PASSWORD")
         if self._private_registry_full_server == "" or self._private_registry_full_server is None:
@@ -250,6 +259,14 @@ class SilentGatherOptions(GatherOptions):
         self._entitlement_key = self._envfile.get("ENTITLEMENT_KEY")
         private_registry = self._envfile.get("PRIVATE_REGISTRY", False)
         self._private_registry = private_registry
+        # Mirror configuration: airgapped, the cluster redirects pulls through an
+        # ImageDigestMirrorSet.
+        self._mirror_config = bool(self._envfile.get("MIRROR_CONFIG", False)) and not private_registry
+        self._mirror_registry = ""
+        if self._mirror_config:
+            # The registry the images are mirrored to; mirror always keeps the image path.
+            self._mirror_registry = (self._envfile.get("PRIVATE_REGISTRY_URL") or "").strip()
+            self._private_registry_flatten_path = False
 
         if private_registry:
             self.silent_parse_private_registry_info()
@@ -258,6 +275,9 @@ class SilentGatherOptions(GatherOptions):
                 self.error_check()
             else:
                 self.collect_verify_private_registry()
+            self._logger.info("Silent mode: airgapped deployment - entitlement key skipped")
+        elif self._mirror_config:
+            self._logger.info("Silent mode: airgapped deployment (MIRROR_CONFIG) - entitlement key skipped")
         else:
             if self._entitlement_key == "" or self._entitlement_key is None:
                 self._error_list.append(

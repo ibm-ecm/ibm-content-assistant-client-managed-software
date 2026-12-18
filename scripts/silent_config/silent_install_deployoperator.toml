@@ -43,13 +43,42 @@ NAMESPACE = "<Namespace>"
 
 # Key used to authenticate with IBM Entitlement Registry
 # Check the link on how to obtain an IBM Entitlement key https://www.ibm.com/docs/SSSUG3T_1.0.0/com.ibm.icacm.install/icacm_topics/tsk_images_enterp_entitled.html
+# Entitlement key skipped when airgapped (PRIVATE_REGISTRY = true or MIRROR_CONFIG = true).
+# If airgapped, comment out the ENTITLEMENT_KEY line below.
 ENTITLEMENT_KEY = "<IBMEntitlementKey>"
 
-# CNCF Deploy Only
-# The IBM Content Assistant Operator Image can be installed with the follow options
-#    Online - Pull the Operator image from the IBM Entitlement Registry
-#    Private - Pull the Operator image from a Private Registry
+# ####################################################
+# ##            Image Source Selection              ##
+# ####################################################
+
+# Airgapped (offline) deployment. Optional - it is implied when PRIVATE_REGISTRY or MIRROR_CONFIG is true.
+# When true, set exactly one of PRIVATE_REGISTRY or MIRROR_CONFIG below.
+# When false (or omitted with both below false), images are pulled from the IBM Entitlement Registry
+# using ENTITLEMENT_KEY above.
+# Valid values: [true; false]
+# AIRGAPPED = false
+
+# Set to true to pull images from a private registry instead of the IBM Entitlement Registry.
+# Requires AIRGAPPED = true (or omit AIRGAPPED) and the registry settings below.
+# Valid values: [true; false]
 PRIVATE_REGISTRY = false
+
+# Set to true for an airgapped deployment where the cluster redirects image pulls to your mirror
+# (oc-mirror or similar) with an ImageDigestMirrorSet, instead of pulling through a private registry.
+# - Only works when the image path was kept (not flattened).
+# - Cannot be combined with PRIVATE_REGISTRY = true or PRIVATE_REGISTRY_FLATTEN_PATH = true.
+# - PRIVATE_REGISTRY_URL below is required: it is the registry your images are mirrored to.
+#   The registry username, password and SSL settings are not used.
+# - Entitlement key skipped and Software Central upload is disabled.
+# - The script writes generatedFiles/<namespace>/ibm-cas-idms.yaml. Apply it with
+#   "oc apply -f" and wait for "oc get mcp" to report UPDATED=True before the pods can pull.
+# Valid values: [true; false]
+# MIRROR_CONFIG = false
+
+# ####################################################
+# ##       Private Registry Configuration           ##
+# ####################################################
+# Required when PRIVATE_REGISTRY = true. With MIRROR_CONFIG = true only PRIVATE_REGISTRY_URL is needed.
 
 # Hostname, context path and port of the private registry
 # Example 1: myprivateregistry.com:5000/registrypath
@@ -69,3 +98,14 @@ PRIVATE_REGISTRY_SSL_ENABLED = true
 # Cerificates needs to in PEM format
 # Disable certificate verification by using the --tls-verify=false flag
 PRIVATE_REGISTRY_SSL_CRT_PATH = "/path/to/my/certificate.crt"
+
+# How the images were laid out in your registry (keep path or flatten path). Applies to
+# PRIVATE_REGISTRY = true; MIRROR_CONFIG always uses keep path.
+# Optional - when omitted, keep path is used (default: false).
+# The value used is saved for this namespace in airgapDetails/<namespace>/airgap_configuration.toml,
+# and drives both the operator Helm values and the generated CR.
+# Example source image: cp.icr.io/cp/cas/genaiconnector:<Image_tag_or_image_digest>
+#   true  (flattened):    <PRIVATE_REGISTRY_URL>/genaiconnector:<Image_tag_or_image_digest>
+#   false (path kept):    <PRIVATE_REGISTRY_URL>/cp/cas/genaiconnector:<Image_tag_or_image_digest>
+# Valid values: [true; false]
+# PRIVATE_REGISTRY_FLATTEN_PATH = false

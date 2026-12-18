@@ -93,7 +93,7 @@ Quick Start
 
 .. important::
 
-    All scripts must be run from the ``scripts/`` directory so that relative paths to ``silent_config/``, ``imageDetails/``, ``generatedFiles/``, ``CCxHelm/``, and ``CCxUpgrade/`` resolve correctly.
+    All scripts must be run from the ``scripts/`` directory so that relative paths to ``silent_config/``, ``imageDetails/``, ``generatedFiles/``, ``CASHelm/``, and ``CASUpgrade/`` resolve correctly.
 
 -------------------------
 Environment Requirements
@@ -273,8 +273,8 @@ Development and internal testing example::
 
 For ``packaged`` and ``local`` chart sources, the required Helm charts must already be present in the repository-level `helm-charts/ <helm-charts>`_ directory:
 
-- ``packaged`` source expects archives such as ``helm-charts/ibm-content-operator-26.0.0.tgz`` and ``helm-charts/ibm-ccx-ai-services-operator-26.0.0.tgz``
-- ``local`` source expects unpacked directories such as ``helm-charts/content-operator/`` and ``helm-charts/ai-services-operator/``
+- ``packaged`` source expects archives such as ``helm-charts/ibm-content-assistant-1.4.0.tgz`` and ``helm-charts/ibm-usage-metering-1.0.7.tgz``
+- ``local`` source expects unpacked directories such as ``helm-charts/content-assistant/`` and ``helm-charts/ibm-usage-metering/``
 
 If those charts are not present locally, use ``--helm-chart-source github`` or another remote source so the script can retrieve charts automatically.
 
@@ -283,7 +283,7 @@ Deployment features include:
 - Pre-deployment system detection that checks the target namespace for existing YAML, OLM, and Helm-based operator installations
 - Helm values file generation for repeatable deployments (rather than relying solely on ``--set`` flags)
 - Parallel operator deployment with live progress display
-- Timestamped deployment folders created under `scripts/CCxHelm/ <scripts/CCxHelm>`_
+- Timestamped deployment folders created under `scripts/CASHelm/ <scripts/CASHelm>`_
 - Generated per-deployment ``README.md`` files with upgrade and rollback commands
 - Deployment of supporting operators (License Service and Usage Metering) when required
 - Post-deployment health checks with metrics and warnings summary
@@ -298,7 +298,7 @@ Deployment features include:
 
     Use ``--force`` with caution. It bypasses the version check and redeploys the operator even if the target version is already running in the namespace. This can cause a brief disruption to the operator and its managed workloads. Only use ``--force`` when explicitly directed to do so, such as when recovering from a failed or partial deployment.
 
-After a Helm deployment, the script saves reusable files inside a timestamped folder under ``scripts/CCxHelm/<namespace>/``:
+After a Helm deployment, the script saves reusable files inside a timestamped folder under ``scripts/CASHelm/<namespace>/``:
 
 - ``content-values.yaml``
 - ``ai-services-values.yaml``
@@ -335,7 +335,7 @@ Key capabilities include:
 - Generates and applies usage metering metrics YAML for deployed components (CPE, GraphQL, CMIS)
 - Silent mode support for repeatable automation
 - Dry-run support for safer planning and review
-- All generated files are saved under `scripts/CCxUpgrade/<namespace>/ <scripts/CCxUpgrade>`_
+- All generated files are saved under `scripts/CASUpgrade/<namespace>/ <scripts/CASUpgrade>`_
 - Upgrade logging to ``upgradedeployment.log``
 
 .. note::
@@ -418,16 +418,42 @@ Key capabilities include:
 - SSL certificate handling with a clear selection menu (trusted certificate, self-signed, or skip TLS)
 - Private registry URL normalization for Docker and Skopeo compatibility
 - Failure logging and live progress display for image copy operations
+- Choice of how image paths are created in the private registry: keep the source path or flatten it
 - Generated manifest written to ``scripts/imageDetails/``
+
+**Image path option (keep path or flatten)**
+
+Some registries limit repository path depth or naming, so ``push`` lets you choose how image paths are created under your ``PRIVATE_REGISTRY_URL``. For the source image ``cp.icr.io/cp/cp4a/fncm/cpe:<tag_or_digest>``:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 20 80
+
+    * - Option
+      - Resulting image in the private registry
+    * - Keep path (default)
+      - ``<PRIVATE_REGISTRY_URL>/cp/cp4a/fncm/cpe:<tag_or_digest>``
+    * - Flatten
+      - ``<PRIVATE_REGISTRY_URL>/cpe:<tag_or_digest>``
+
+With keep path, only the source registry host (for example ``cp.icr.io``) is dropped and the rest of the source path is preserved. With flatten, only the image name is kept.
+
+- **Interactive mode:** you are prompted to choose keep path or flatten before confirming the push.
+- **Silent mode:** set ``PRIVATE_REGISTRY_FLATTEN_PATH`` in `silent_install_loadimages.toml <scripts/silent_config/silent_install_loadimages.toml>`_ to ``true`` (flatten) or ``false`` (keep path). If it is not set, keep path is used.
+
+.. note::
+
+    ``load_images.py`` does not record this choice. Earlier versions always flattened image paths, so existing silent configuration files that do not set ``PRIVATE_REGISTRY_FLATTEN_PATH`` now push with keep path. Set ``PRIVATE_REGISTRY_FLATTEN_PATH = true`` to keep the previous layout.
+
+.. note::
+
+    Choose the same layout in ``deploy_operator.py`` (see `Air-gap settings`_) so the image references used at deployment time match the path you pushed to.
 
 Image descriptor files expected in ``descriptors/``:
 
-- ``content-cortex/content/ibm_content_full_cr.yaml``
-- ``content-cortex/content/operator.yaml``
-- ``content-cortex/ai-services/ibm_ai_services_full_cr.yaml``
-- ``content-cortex/ai-services/operator.yaml``
+- ``content-assistant/ibm_content_assistant_full_cr.yaml``
+- ``content-assistant/operator.yaml``
 - ``usage-metering/operator.yaml``
-- ``license-service/operator.yaml``
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Diagnostics: ``must_gather.py``
@@ -512,8 +538,8 @@ Each script writes a log file in the current working directory:
 Additional generated output may include:
 
 - Deployment artifacts (Custom Resource YAML, secrets, SQL scripts) under `scripts/generatedFiles/<namespace>/ <scripts/generatedFiles>`_
-- Helm deployment folders and per-deployment README under `scripts/CCxHelm/<namespace>/ <scripts/CCxHelm>`_
-- Upgrade artifacts and CR backups under `scripts/CCxUpgrade/<namespace>/ <scripts/CCxUpgrade>`_
+- Helm deployment folders and per-deployment README under `scripts/CASHelm/<namespace>/ <scripts/CASHelm>`_
+- Upgrade artifacts and CR backups under `scripts/CASUpgrade/<namespace>/ <scripts/CASUpgrade>`_
 - CR backups before deletion under `scripts/backups/ <scripts/backups>`_
 - Image detail manifest under ``scripts/imageDetails/``
 - MustGather archive and extracted troubleshooting artifacts
@@ -530,6 +556,35 @@ For a new deployment, the typical workflow is:
 4. Use `upgrade_deployment.py <scripts/upgrade_deployment.py>`_ for lifecycle upgrades after initial deployment.
 5. Use `clean_deployment.py <scripts/clean_deployment.py>`_ when removing deployments or operators.
 6. Use `must_gather.py <scripts/must_gather.py>`_ when troubleshooting or collecting support data.
+
+------------------
+Air-gap settings
+------------------
+
+``deploy_operator.py`` resolves the image source and layout once per namespace and saves them to
+``scripts/airgapDetails/<namespace>/airgap_configuration.toml``. The operator Helm values, the generated
+CR (``prerequisites.py``) and the mirror ``ImageDigestMirrorSet`` all read this choice, so they cannot disagree.
+The file is rewritten on every ``deploy_operator.py`` run, so a later connected deployment never inherits an
+earlier private registry choice.
+
+Saved keys: ``IMAGE_SOURCE`` (``private_registry``, ``mirror`` or ``connected``), ``PRIVATE_REGISTRY_URL``
+and ``FLATTEN_PATH`` (the last two are omitted for ``connected``). Registry overrides are applied to the
+generated CR only when ``IMAGE_SOURCE`` is ``private_registry``: ``sc_image_repository`` is set to the registry.
+With keep path, ``content_assistant_configuration.image.repository`` is also set to
+``<registry>/cp/cas/genaiconnector`` (no tag is written; the operator supplies its own). With flatten, the operator builds
+``<registry>/genaiconnector`` from ``sc_image_repository``, so nothing else is needed.
+
+Interactive: after choosing air-gap you are asked whether the copied images keep the source path or were
+flattened. Flattened images cannot be mirrored, so the mirror option is not offered. For a mirror, the
+registry is requested and an ``ibm-cas-idms.yaml`` ``ImageDigestMirrorSet`` is written to
+``scripts/generatedFiles/<namespace>/`` for you to apply with ``oc apply``. No entitlement key is requested for
+air-gapped deployments.
+
+Silent (``silent_install_deployoperator.toml``): ``AIRGAPPED``, ``PRIVATE_REGISTRY``, ``MIRROR_CONFIG``,
+``PRIVATE_REGISTRY_URL`` and ``PRIVATE_REGISTRY_FLATTEN_PATH`` select the mode, registry and layout. Nothing is
+prompted; an unset ``PRIVATE_REGISTRY_FLATTEN_PATH`` means keep path. ``MIRROR_CONFIG = true`` requires
+``PRIVATE_REGISTRY_URL`` and cannot be combined with a private registry or ``PRIVATE_REGISTRY_FLATTEN_PATH = true``;
+it does not need an ``ENTITLEMENT_KEY``, and no ``ibm-entitlement-key`` pull secret is created when none is provided.
 
 ---------------
 Troubleshooting
@@ -549,7 +604,7 @@ Common issues:
 
 - **Chart not found locally**: Use ``--helm-chart-source github`` so the script downloads the chart automatically instead of looking for local files.
 - **Validation failures on entitlement key or registry**: Use ``--no-validate`` to skip registry validation if credentials are known-good but the check fails in restricted network environments.
-- **Upgrade not finding deployment**: Confirm ``kubectl get fncmclusters -n <namespace>`` returns a result before running the upgrade script.
+- **Upgrade not finding deployment**: Confirm ``kubectl get casclusters -n <namespace>`` returns a result before running the upgrade script.
 
 ----------
 Conclusion

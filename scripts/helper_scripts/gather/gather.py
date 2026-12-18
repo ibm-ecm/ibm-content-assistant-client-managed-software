@@ -35,7 +35,7 @@ from ..utilities.operator_config import (
 from ..utilities.prerequisites_utilites import check_pem_cert_format, \
     connect_to_server
 from ..utilities.registry_auth import RegistryAuthenticator, RegistryConfig, RegistryCredentials
-from ..utilities.questionary_utils import handle_cancelled_prompt
+from ..utilities.questionary_utils import handle_cancelled_prompt, prompt_flatten_path
 
 
 # create a class to gather all deployment options from the user for the cleanup deployment script
@@ -630,6 +630,8 @@ class GatherOptions:
                 is_airgapped (bool)
                 use_mirror_config (bool)
                 use_private_registry (bool)
+                flatten_path (bool or None) - True when the images were copied flattened;
+                    None when not set (keep path is then assumed)
                 enable_software_central (bool)
                 entitlement_key (str)
                 private_registry_details (dict)
@@ -641,6 +643,7 @@ class GatherOptions:
                 'is_airgapped': False,
                 'use_mirror_config': False,
                 'use_private_registry': False,
+                'flatten_path': None,
                 'enable_software_central': False,
                 'entitlement_key': '',
                 'private_registry_details': {},
@@ -700,27 +703,48 @@ class GatherOptions:
 
             if is_airgapped:
                 print()
-                image_source = questionary.select(
-                    "How are container images being provided?",
-                    choices=[
-                        questionary.Choice(
-                            title="Mirror Configuration  (oc-mirror or similar tool)",
-                            value="mirror"
-                        ),
-                        questionary.Choice(
-                            title="Private Registry  (pull from a private container registry)",
-                            value="registry"
-                        ),
-                    ],
-                    style=Style([
-                        ('qmark',       'fg:cyan bold'),
-                        ('question',    'bold'),
-                        ('answer',      'fg:cyan bold'),
-                        ('pointer',     'fg:cyan bold'),
-                        ('highlighted', 'fg:cyan bold'),
-                    ])
-                ).ask()
-                image_source = handle_cancelled_prompt(image_source, "Image source selection cancelled by user")
+                # Layout first: a flattened registry cannot be used through a mirror,
+                # so the answer decides which image sources are offered.
+                flatten_path = prompt_flatten_path(
+                    "How were the images copied to your registry (by load_images.py or your mirroring tool)?")
+                airgap_config['flatten_path'] = flatten_path
+                self._logger.info(f"Airgapped image layout: {'flatten' if flatten_path else 'keep path'}")
+                print()
+
+                image_source_choices = []
+                if flatten_path:
+                    print(Panel.fit(
+                        "Mirror configuration is not available with flattened images.\n"
+                        "A mirror maps each source image to the same path in your registry, "
+                        "so the flattened names would not be found. Using a private registry.",
+                        style="yellow"
+                    ))
+                    print()
+                else:
+                    image_source_choices.append(questionary.Choice(
+                        title="Mirror Configuration  (oc-mirror or similar tool)",
+                        value="mirror"
+                    ))
+                image_source_choices.append(questionary.Choice(
+                    title="Private Registry  (pull from a private container registry)",
+                    value="registry"
+                ))
+
+                if len(image_source_choices) == 1:
+                    image_source = "registry"
+                else:
+                    image_source = questionary.select(
+                        "How are container images being provided?",
+                        choices=image_source_choices,
+                        style=Style([
+                            ('qmark',       'fg:cyan bold'),
+                            ('question',    'bold'),
+                            ('answer',      'fg:cyan bold'),
+                            ('pointer',     'fg:cyan bold'),
+                            ('highlighted', 'fg:cyan bold'),
+                        ])
+                    ).ask()
+                    image_source = handle_cancelled_prompt(image_source, "Image source selection cancelled by user")
 
                 if image_source == "mirror":
                     airgap_config['use_mirror_config'] = True
@@ -728,6 +752,8 @@ class GatherOptions:
                     print()
                     print(Panel.fit(
                         "✓ Mirror configuration selected\n\n"
+                        "[yellow]Note:[/yellow] The mirror redirects each source image to the same path in your "
+                        "registry. You will be asked for that registry next.\n\n"
                         "Software Central upload will be [bold red]disabled[/bold red].\n"
                         "[yellow]Note:[/yellow] License and usage data must be uploaded manually.",
                         style="green"
@@ -735,7 +761,7 @@ class GatherOptions:
                 else:
                     airgap_config['use_private_registry'] = True
                     self._logger.info("Using private registry for airgapped deployment")
-                    self.collect_verify_private_registry()
+                    self.collect_verify_private_registry(skip_validation_panel=True)
                     airgap_config['private_registry_details'] = {
                         'host':        self._private_registry_host,
                         'port':        self._private_registry_port,
@@ -754,6 +780,14 @@ class GatherOptions:
                         "[yellow]Note:[/yellow] License and usage data must be uploaded manually.",
                         style="green"
                     ))
+
+                print()
+                print(Panel.fit(
+                    "Entitlement key skipped\n\n"
+                    "An IBM Entitlement Key is not requested for airgapped deployments.",
+                    style="yellow"
+                ))
+                self._logger.info("Airgapped deployment: entitlement key skipped")
 
                 airgap_config['enable_software_central'] = False
 

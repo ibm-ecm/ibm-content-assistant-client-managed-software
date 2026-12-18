@@ -15,6 +15,7 @@ from ruamel.yaml import CommentedMap
 from ruamel.yaml import YAML
 
 from ..utilities.prerequisites_utilites import collect_visible_files
+from .private_registry import apply_cas_registry
 
 
 # Function to remove protocol from URL
@@ -47,8 +48,12 @@ class GenerateCR:
             yaml.dump(self._merged_data, file)
 
     def __init__(self, namespace, content_assistant_properties=None, vector_database_properties=None, deployment_properties=None,ingress_properties=None,
-                 logger=None):
+                 logger=None, dev=False, registry_config=None):
         self._logger = logger
+        self._dev = dev
+        # RegistryConfig from private_registry.load_registry_config, or None when the images
+        # are pulled from the IBM registries.
+        self._registry_config = registry_config
 
         self._content_assistant_properties = content_assistant_properties
         self._vector_database_properties = vector_database_properties
@@ -95,6 +100,11 @@ class GenerateCR:
         if self._deployment_properties["PLATFORM"] == "other" and self._deployment_properties["GENERATE_NETWORK_POLICIES"]:
             self.populate_egress_section()
 
+        if self._registry_config:
+            # Applied last so the private registry wins over the dev-mode preprod default.
+            apply_cas_registry(self._merged_data["spec"], self._registry_config)
+            registry, layout = self._registry_config.summary()
+            self._logger.info(f"Private registry applied to CR: {registry} ({layout})")
 
         self.write_cr_template()
 
@@ -223,6 +233,11 @@ class GenerateCR:
             )
             base_dict["spec"]["shared_configuration"]["storage_configuration"][
                 "sc_slow_file_storage_classname"] = self._deployment_properties["SLOW_FILE_STORAGE_CLASSNAME"]
+
+            if self._dev:
+                # Dev mode pulls images from the preprod registry instead of production
+                base_dict["spec"]["shared_configuration"]["sc_image_repository"] = "preprod.icr.io"
+                self._logger.info("Dev mode enabled - sc_image_repository set to preprod.icr.io")
 
             base_dict["spec"]["shared_configuration"]["enable_fips"] = self._deployment_properties["FIPS_SUPPORT"]
 

@@ -1828,19 +1828,15 @@ def generate_loadimage_results(summary: {}) -> Group:
 
     # ── Next steps ───────────────────────────────────────────────────────────
     private_registry = summary["private_registry"]
-    code = (
-        f"spec:\n"
-        f"  shared_configuration:\n"
-        f"    sc_image_repository: {private_registry}"
-    )
+    layout = "flatten" if summary.get("flatten_path") else "keep path"
     next_steps = Group(
         Panel.fit("Next Steps"),
         Panel.fit(
             "1. If any failures review the generated image details TOML file\n"
-            "2. To configure your IBM Content Assistant deployment to use the private registry "
-            "set the following in your Custom Resource File"
+            f"2. Images were pushed with the [bold]{layout}[/bold] layout. Run deploy_operator.py and "
+            f"choose [bold]{layout}[/bold] with the registry {private_registry}; it generates the Custom "
+            "Resource image settings (sc_image_repository and the Content Assistant image) for you"
         ),
-        Panel.fit(Syntax(code, "yaml", theme="ansi_dark")),
     )
     panels.append(next_steps)
 

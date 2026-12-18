@@ -17,7 +17,7 @@ metadata:
     app.kubernetes.io/instance: ibm-cas
     app.kubernetes.io/managed-by: ibm-cas
     app.kubernetes.io/name: ibm-cas
-    release: 1.0.4-IF001
+    release: 1.0.5
 spec:
   replicas: 1
   selector:
@@ -37,7 +37,7 @@ spec:
         app.kubernetes.io/instance: ibm-cas
         app.kubernetes.io/managed-by: ibm-cas
         app.kubernetes.io/name: ibm-cas
-        release: 1.0.4-IF001
+        release: 1.0.5
         com.ibm.cas.networking/egress-allow-all: 'true'
         com.ibm.cas.networking/egress-allow-k8s-services: 'true'
         com.ibm.cas.networking/egress-allow-ai-provider: 'true'
@@ -84,7 +84,7 @@ spec:
           args:
             - --leader-elect
             - --health-probe-bind-address=:8081
-          image: icr.io/cpopen/ibm-content-assistant-operator@sha256:cfd94a2106b65903eb84acea2bfb6ff42f54f0ff04a669750b3f7b56301ca6de
+          image: icr.io/cpopen/ibm-content-assistant-operator@sha256:05e6b182ec8fd292cf92af77df9a34fc9695eb55b8dc94d1c31cf82d05870d4a
           imagePullPolicy: IfNotPresent
           name: manager
           env:

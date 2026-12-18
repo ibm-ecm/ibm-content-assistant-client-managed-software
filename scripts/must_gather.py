@@ -54,11 +54,11 @@ def _get_version() -> str:
         import yaml
         _chart = os.path.join(os.path.dirname(__file__), "..", "helm-charts", "content-assistant", "Chart.yaml")
         with open(_chart) as f:
-            return str(yaml.safe_load(f).get("version", "1.0.4"))
+            return str(yaml.safe_load(f).get("version", "1.0.5"))
     except Exception:
-        return "1.0.4"
+        return "1.0.5"
 
-__version__ = "1.4.0"
+__version__ = "1.0.5"
 
 app = typer.Typer()
 

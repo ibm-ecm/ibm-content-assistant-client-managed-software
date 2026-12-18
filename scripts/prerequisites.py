@@ -49,6 +49,7 @@ from helper_scripts.gather import silent_gather_prerequisites as sg
 from helper_scripts.generate.generate_cas_readme import GenerateCASReadme
 from helper_scripts.generate.generate_configmaps import GenerateConfigMaps
 from helper_scripts.generate.generate_cr import GenerateCR
+from helper_scripts.generate.private_registry import airgap_configuration_path, load_registry_config
 from helper_scripts.generate.generate_metrics import GenerateMetrics
 from helper_scripts.generate.generate_secrets import GenerateSecrets
 from helper_scripts.property import property as p
@@ -73,13 +74,14 @@ def _read_product_version() -> str:
     except Exception:
         return "26.0.0"
 
-__version__ = "1.4.0"
+__version__ = "1.0.5"
 
 
 app = typer.Typer()
 state = {
     "verbose": False,
     "silent": False,
+    "dev": False,
     "logger": logging
 }
 
@@ -102,7 +104,11 @@ def main(ctx: typer.Context,
              rich_help_panel="Customization and Utils")] = False,
          verbose: Annotated[bool, typer.Option(
              help="Enable verbose logging.",
-             rich_help_panel="Customization and Utils")] = False):
+             rich_help_panel="Customization and Utils")] = False,
+         dev: Annotated[bool, typer.Option(
+             help="Enable dev mode: generated CR uses the preprod.icr.io image registry.",
+             rich_help_panel="Customization and Utils",
+             hidden=True)] = False):
 
     """
     IBM Content Assistant Deployment Prerequisites -- CLI.
@@ -117,6 +123,9 @@ def main(ctx: typer.Context,
 
     if silent:
         state["silent"] = True
+
+    if dev:
+        state["dev"] = True
 
     # Read Version File
     version_path = os.path.join(os.path.dirname(os.getcwd()), "version.toml")
@@ -659,13 +668,21 @@ def generate():
         if trusted_certs_present:
             generate_secrets.create_trusted_secrets()
 
+        # Private registry saved by deploy_operator.py (None for connected / mirror deployments)
+        registry_config = load_registry_config(airgap_configuration_path(namespace))
+        if registry_config:
+            state["logger"].info("Private registry configuration found: "
+                                 "registry={}, layout={}".format(*registry_config.summary()))
+
         # steps to generate CR
         cr = GenerateCR(namespace=namespace,
                         content_assistant_properties=content_assistant_prop_dict,
                         vector_database_properties=vector_database_prop_dict,
                         deployment_properties=deployment_prop_dict,
                         ingress_properties=ingress_prop_dict,
-                        logger=state["logger"])
+                        logger=state["logger"],
+                        dev=state["dev"],
+                        registry_config=registry_config)
 
         cr.generate_cr()
 
